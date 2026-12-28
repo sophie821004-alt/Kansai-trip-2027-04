@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SL 關西 2027</title>
-<meta name="claude:search" content="2027 年 4 月 1 日至 8 日大阪、奈良、京都、神戶賞櫻行程本。上方日期膠囊切換每天的時間軸，底部有行程、交通、收集、資訊四個分頁，可以開地圖、蓋章收集景點和勾選行前待辦。粉色櫻花風格的手機旅行手帳。">
+<meta name="claude:search" content="2027 年 4 月 1 日至 8 日大阪、奈良、京都、神戶賞櫻行程本。上方日期膠囊切換每天的時間軸，底部有行程、交通、收集、資訊四個分頁，有可縮放的地鐵圖和寶可夢集章冊，可以開地圖、蓋章收集景點和勾選行前待辦。粉色櫻花風格的手機旅行手帳。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SL 關西 2027">
@@ -170,6 +170,23 @@ main{padding:18px var(--pad) 26px;max-width:640px;margin:0 auto}
   background:var(--indigo);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
 #toast.on{opacity:1}
 
+/* ---- segmented + map ---- */
+.seg{display:flex;gap:5px;background:var(--rule);border-radius:11px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:8px;cursor:pointer;
+  font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--ink-60)}
+.seg button[aria-selected="true"]{background:var(--indigo);color:#fff}
+.mapwrap{position:relative;background:#fff;border-radius:14px;overflow:hidden;
+  height:calc(100vh - 300px);min-height:340px;touch-action:none;box-shadow:0 1px 2px rgba(120,30,65,.06)}
+.mapwrap img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;
+  user-select:none;-webkit-user-drag:none;will-change:transform}
+.mapctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mapctl button{width:38px;height:38px;border-radius:11px;border:0;cursor:pointer;
+  background:rgba(120,30,65,.86);color:#fff;font-family:var(--mono);font-size:15px;font-weight:700}
+.mapctl button.rs{font-family:var(--sans);font-size:11px}
+.maptip{margin:10px 0 0;font-size:11px;color:var(--ink-40);line-height:1.6;text-align:center}
+.maptip a{color:var(--verm);font-weight:700;text-decoration:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+
 
 header.chrome svg.sky{width:220px;height:170px}
 .eyebrow,.pass .tag2{color:#FFE3EC}.bar i{background:#FFE3EC}
@@ -177,6 +194,21 @@ header.chrome svg.sky{width:220px;height:170px}
 .tag.y{background:#FFF0B8;color:#6E5200}.tips h4 i.g{background:#8A6A00}
 .get .nm,.get .sub,.get .where{display:block}
 .pill,.tabbar button{touch-action:manipulation}
+.seg button{min-height:40px}.mapwrap{height:calc(100vh - 384px);height:calc(100dvh - 384px);min-height:380px;background:#FFF8FA}
+.mapsel{display:flex;gap:8px;margin-bottom:12px}
+.mapsel button{border:1px solid var(--rule);background:#fff;border-radius:999px;min-height:38px;padding:6px 16px;font:700 13px var(--sans);color:var(--ink-60);cursor:pointer}
+.mapsel button[aria-pressed="true"]{background:#FCD9E4;border-color:#EFA3BA;color:#8A2A4B}
+.book{background:var(--paper);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(120,30,65,.06)}
+.book h3{margin:0;font-family:var(--serif);font-size:17px;display:flex;justify-content:space-between}
+.book h3 span{font-family:var(--mono);font-size:14px;color:var(--verm)}
+.book p{margin:3px 0 14px;font-size:12.5px;color:var(--ink-60)}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}
+.slot{text-align:center;font-size:12px;line-height:1.5;color:var(--ink-60)}.slot .maplink{margin:4px 0 0}
+.ink{width:122px;height:122px;border-radius:50%;border:2px dashed #E3AABD;background:var(--wash);color:var(--ink-40);cursor:pointer;padding:6px;margin-bottom:8px;font-family:var(--serif);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
+.ink span{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ink b{font-size:17px}.ink small{font-size:11.5px;font-weight:700}
+.ink[aria-pressed="true"]{border:4px solid #D9541E;color:#D9541E;background:#FFF6EE;transform:rotate(-9deg)}
+.ink[aria-pressed="true"] span{border:1.5px solid #D9541E}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--verm);outline-offset:2px;border-radius:8px}
 </style>
@@ -317,8 +349,9 @@ const RIDES=[
 const COLLECT=[
 ["必吃",[["e1","吉次 炭火牛舌套餐","附麥飯、牛尾湯","心齋橋 · 4/1"],["e2","和牛タン次郎 厚切牛舌","加點和牛炙燒肉壽司","天滿 · 4/3"],["e3","章魚燒","剛起鍋很燙","難波 · 4/1"],["e4","出町ふたば 豆餅","","出町柳 · 4/5"],["e5","南京町豚饅","","神戶 · 4/8"],["e6","Dormy Inn 宵夜拉麵","泡完溫泉吃","神戶 · 4/7"]]],
 ["神社寺院巡禮",[["j6","大鳥大社","求勝運、開運","堺市 · 4/1"],["j7","齒神社","求牙齒健康，摸撫石","梅田 · 4/3"],["j8","因幡堂 平等寺","無病守，六隻貓的御守","四條烏丸 · 4/4"],["j1","春日大社","","奈良 · 4/2"],["j2","河合神社","求美麗，畫鏡繪馬","下鴨 · 4/5"],["j3","下鴨神社","求良緣","下鴨 · 4/5"],["j4","御髮神社","求一頭好髮","嵐山 · 4/6"],["j5","伏見稻荷大社","千本鳥居","伏見 · 4/7"]]],
-["寶可夢蓋章",[["g1","寶可夢中心 大阪DX","大丸心齋橋店 9 樓","4/1"],["g2","寶可夢中心 大阪","LUCUA SOUTH 13 樓","4/3"],["g3","寶可夢中心 京都","SUINA 室町 2 樓，換認定證","4/4"],["g4","圓山公園人孔蓋","皮丘、皮寶寶、寶寶丁","4/5"],["g5","岡崎公園人孔蓋","火球鼠、達摩狒狒","4/5"],["g6","嵐山公園人孔蓋","鳳王","4/6"],["g7","梅小路公園人孔蓋","小鋸鱷、瑪力露麗","4/7"]]],
 ["櫻花打卡",[["s1","奈良公園 鹿與櫻","","4/2"],["s2","大川河岸櫻花","","4/3"],["s3","大阪城夜櫻","","4/3"],["s4","高瀨川夜櫻","","4/4"],["s5","清水寺晨櫻","","4/5"],["s6","哲學之道花筏","花瓣鋪滿水面","4/5"],["s7","嵐電櫻花隧道","","4/6"],["s8","東寺五重塔與櫻","","4/7"]]]];
+const STAMPS=[["寶可夢中心","蓋滿 3 間，找店員換認定證",[["g1","大阪DX","心齋橋","4/1","大丸心齋橋店 9 樓","ポケモンセンターオーサカDX"],["g2","大阪","梅田","4/3","LUCUA SOUTH 13 樓","ポケモンセンターオーサカ ルクアサウス"],["g3","京都","四條烏丸","4/4","SUINA 室町 2 樓","ポケモンセンターキョウト"]]],
+["京都人孔蓋","蓋 2 個，遇見京都背景皮卡丘",[["g4","圓山公園","東山","4/5","皮丘、皮寶寶、寶寶丁","円山公園 京都"],["g5","岡崎公園","左京","4/5","火球鼠、達摩狒狒","岡崎公園 京都市左京区"],["g6","嵐山公園","嵯峨","4/6","鳳王","嵐山公園 中之島地区"],["g7","梅小路公園","下京","4/7","小鋸鱷、瑪力露麗","梅小路公園"]]]];
 const TODO=[["bloom","看第二回櫻花預測","1/5 公布","1/5"],["tanji","訂 和牛タン次郎","4/3 20:00，2 人，核對地址錦町 3-12","3 月初"],["yoshi","訂 吉次 心齋橋店","4/1 18:00，2 人","3 月初"],["night","確認西之丸庭園點燈日期","大阪城夜櫻","3 月"],["swap","決定 4/2 和 4/3 要不要對調","看當時的花況","3 月中"],["vjw","填好 Visit Japan Web","兩個人都要填","出發前"],["ic","準備 ICOCA 或手機西瓜卡","這趟不用買 JR Pass","出發前"],["makeup","帶化妝品","4/5 畫河合神社鏡繪馬","出發前"],["pogo","更新 Pokémon GO、清背包空位","帶行動電源，漫遊網路要夠","出發前"],["shoes","好走的鞋、薄外套","夜櫻會冷","出發前"]];
 const FL=[["去程 OUTBOUND","2027.04.01 (四)",["TPE","桃園 第二航廈","08:20"],["KIX","關西 第一航廈","12:10"]],["回程 INBOUND","2027.04.08 (四)",["UKB","神戶 第二航廈","19:00"],["TPE","桃園 第二航廈","20:55"]]];
 const HT=[["APA Hotel & Resort 大阪難波駅前タワー","アパホテル&リゾート 大阪なんば駅前タワー","4/1 (四) – 4/4 (日)　共 3 晚",[["地址","大阪市浪速区湊町1-2-13"],["入住","15:00 起"],["退房","10:00 前"],["早餐","不含"],["設施","4 樓大浴場、三溫暖"],["房價","TWD 9,506"]]],
@@ -335,12 +368,97 @@ const tagClass=t=>/寶可夢/.test(t)?"y":/櫻/.test(t)?"k":/訂位|牛舌/.test
 function renderPlan(){const d=DAYS[current];
  const notes=[["g","寶","寶可夢加碼"],["c","咖","附近咖啡廳"],["s","吃","順路小吃"],["b","買","伴手禮"]].map(([k,ic,l])=>{const r=d.notes.filter(x=>x[0]===k);return r.length?`<div class="tips"><h4><i class="${k}">${ic}</i>${l}</h4><ul>${r.map(x=>`<li><b>${esc(x[1])}</b>${mapA(x[3],x[1])}　${esc(x[2])}</li>`).join("")}</ul></div>`:""}).join("");
  $("#view-plan").innerHTML=`<div class="dayhead"><div class="kicker">DAY ${d.n} · ${d.date} (${d.dow})</div><h2>${esc(d.title)}</h2><div class="meta">${esc(d.sub)}</div></div><div class="timeline">${d.items.map(i=>`<div class="item${i.warn?" warn":""}"><span class="dot"></span><div class="time">${i.t}</div><div class="card"><h3>${esc(i.a)}${mapA(i.q,i.a)}</h3>${i.n?`<p>${esc(i.n)}</p>`:""}${i.tags?`<div class="tagrow">${i.tags.map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join("")}</div>`:""}</div></div>`).join("")}</div>${d.stay?`<div class="stay">今晚住　<b>${esc(d.stay)}</b></div>`:""}<div class="foot"><b>小提醒　</b>${esc(d.foot)}</div>${notes}`}
-function renderRoute(){$("#view-route").innerHTML=RIDES.map(g=>`<div class="grouphead">${g[0]}</div>${g[1].map(l=>`<div class="leg"><div class="od"><span class="hm">${l[0]}</span><span>${esc(l[1])}</span></div><div class="lines">${l[2].map(x=>`<span class="ln"><i style="background:${C[x][1]}"></i>${C[x][0]}</span>`).join("")}</div><p class="${l[4]?"flag":""}">${esc(l[3])}</p></div>`).join("")}`).join("")+`<p class="hint">時間為預估，當天以 Google 地圖的班次為準。</p>`}
+function renderRoute(){$("#view-route").innerHTML=`<div class="seg" id="routeseg"><button data-sub="legs" aria-selected="true">我的路段</button><button data-sub="map" aria-selected="false">地鐵圖</button></div><div id="sub-legs"></div><div id="sub-map" hidden><div class="mapsel" id="mapsel"><button data-map="osaka" aria-pressed="true">大阪</button><button data-map="kyoto" aria-pressed="false">京都</button><button data-map="kansai" aria-pressed="false">跨城總圖</button></div><div class="mapwrap" id="mapwrap"><img id="mapimg" alt=""><div class="mapctl"><button data-z="in" aria-label="放大">＋</button><button data-z="out" aria-label="縮小">－</button><button data-z="reset" class="rs" aria-label="重設">重設</button></div></div><p class="maptip">雙指縮放、單指拖曳，點兩下回到全圖。粉紅字是這趟要去的地方。只畫行程會用到的主要車站，不是實際比例。</p><p class="maptip">官方完整版：<a href="https://osaka-info.jp/tw/information/useful-access/" target="_blank" rel="noopener">京阪神鐵道地圖 ↗</a>　<a href="https://www.city.kyoto.lg.jp/kotsu/cmsfiles/contents/0000008/8995/hantai_240529.pdf" target="_blank" rel="noopener">京都公車地鐵圖 ↗</a></p></div>`;
+$("#sub-legs").innerHTML=RIDES.map(g=>`<div class="grouphead">${g[0]}</div>${g[1].map(l=>`<div class="leg"><div class="od"><span class="hm">${l[0]}</span><span>${esc(l[1])}</span></div><div class="lines">${l[2].map(x=>`<span class="ln"><i style="background:${C[x][1]}"></i>${C[x][0]}</span>`).join("")}</div><p class="${l[4]?"flag":""}">${esc(l[3])}</p></div>`).join("")}`).join("")+`<p class="hint">時間為預估，當天以 Google 地圖的班次為準。</p>`;
+let cur=current>=3&&current<=6?"kyoto":"osaka";
+const pick=k=>{cur=k;document.querySelectorAll("#mapsel button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.map===k)));showMap(k)};
+$("#mapsel").addEventListener("click",e=>{const b=e.target.closest("[data-map]");if(b)pick(b.dataset.map)});
+$("#routeseg").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;document.querySelectorAll("#routeseg button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));const mapOn=b.dataset.sub==="map";$("#sub-legs").hidden=mapOn;$("#sub-map").hidden=!mapOn;if(mapOn)pick(cur);scrollTo(0,0)});
+initMap()}
+let fitMap = ()=>{};
+let showMap = ()=>{};
+const MAPS = {
+  osaka:{src:"map-osaka.svg",w:1080,h:1400,alt:"大阪行程會搭的鐵路示意圖"},
+  kyoto:{src:"map-kyoto.svg",w:1160,h:1240,alt:"京都行程會搭的鐵路示意圖"},
+  kansai:{src:"map-kansai.svg",w:1080,h:1040,alt:"大阪、京都、奈良、神戶跨城鐵路示意圖"}
+};
+function initMap(){
+  const wrap = $("#mapwrap"), img = $("#mapimg");
+  let base = 1, sc = 1, tx = 0, ty = 0, ready = false;
+  let IW = 1080, IH = 1400;
+  const apply = ()=>{ img.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
+  function clamp(){
+    const w = IW*sc, h = IH*sc, cw = wrap.clientWidth, ch = wrap.clientHeight;
+    tx = w <= cw ? (cw-w)/2 : Math.min(0, Math.max(cw-w, tx));
+    ty = h <= ch ? (ch-h)/2 : Math.min(0, Math.max(ch-h, ty));
+  }
+  function reset(){
+    if(!wrap.clientWidth) return;
+    base = Math.min(wrap.clientWidth/IW, wrap.clientHeight/IH);
+    sc = base; tx = 0; ty = 0; clamp(); apply();
+  }
+  fitMap = ()=>{ ready = true; requestAnimationFrame(reset); };
+  function zoom(f, cx, cy){
+    const ns = Math.min(base*8, Math.max(base, sc*f)), r = ns/sc;
+    tx = cx-(cx-tx)*r; ty = cy-(cy-ty)*r; sc = ns; clamp(); apply();
+  }
+  showMap = kind=>{
+    const m = MAPS[kind];
+    IW = m.w; IH = m.h;
+    img.style.width = IW+"px"; img.style.height = IH+"px";
+    if(img.getAttribute("src") !== m.src) img.src = m.src;
+    img.alt = m.alt;
+    ready = true; requestAnimationFrame(reset);
+  };
+
+  const rect = ()=>wrap.getBoundingClientRect();
+  const dist = t => Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+  let last = null, d0 = 0, mid = null, tapAt = 0;
+  wrap.addEventListener("touchstart", e=>{
+    if(e.touches.length === 1){
+      last = {x:e.touches[0].clientX, y:e.touches[0].clientY}; d0 = 0;
+      const now = Date.now();
+      if(now - tapAt < 300){ reset(); tapAt = 0; } else { tapAt = now; }
+    }else if(e.touches.length === 2){
+      const r = rect(); d0 = dist(e.touches); last = null;
+      mid = {x:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left, y:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top};
+    }
+  }, {passive:true});
+  wrap.addEventListener("touchmove", e=>{
+    if(!ready) return;
+    e.preventDefault();
+    if(e.touches.length === 1 && last){
+      tx += e.touches[0].clientX-last.x; ty += e.touches[0].clientY-last.y;
+      last = {x:e.touches[0].clientX, y:e.touches[0].clientY}; clamp(); apply();
+    }else if(e.touches.length === 2 && d0){
+      const d1 = dist(e.touches); zoom(d1/d0, mid.x, mid.y); d0 = d1;
+    }
+  }, {passive:false});
+  let drag = null;
+  wrap.addEventListener("mousedown", e=>{ drag = {x:e.clientX, y:e.clientY}; });
+  window.addEventListener("mousemove", e=>{ if(!drag) return; tx += e.clientX-drag.x; ty += e.clientY-drag.y; drag = {x:e.clientX, y:e.clientY}; clamp(); apply(); });
+  window.addEventListener("mouseup", ()=>{ drag = null; });
+  wrap.addEventListener("dblclick", reset);
+  wrap.addEventListener("wheel", e=>{
+    if(!ready) return;
+    e.preventDefault();
+    const r = rect(); zoom(e.deltaY < 0 ? 1.12 : 1/1.12, e.clientX-r.left, e.clientY-r.top);
+  }, {passive:false});
+  wrap.querySelector(".mapctl").addEventListener("click", e=>{
+    const b = e.target.closest("[data-z]"); if(!b || !ready) return;
+    const cw = wrap.clientWidth/2, ch = wrap.clientHeight/2;
+    if(b.dataset.z === "in") zoom(1.6, cw, ch);
+    else if(b.dataset.z === "out") zoom(1/1.6, cw, ch);
+    else reset();
+  });
+  window.addEventListener("resize", ()=>{ if(ready && !$("#sub-map").hidden) reset(); });
+}
 const on=id=>store.get(P+id)==="1",getCard=(id,i)=>`<button type="button" class="get" data-get="${id}" aria-pressed="${on(id)}"><span class="nm">${esc(i[1])}</span>${i[2]?`<span class="sub">${esc(i[2])}</span>`:""}<span class="where">${esc(i[3])}</span><span class="seal" aria-hidden="true">${id.startsWith("t-")?"済":"櫻"}</span></button>`;
 const all=COLLECT.flatMap(g=>g[1]),count=()=>all.filter(i=>on(i[0])).length;
-function renderCollect(){$("#view-collect").innerHTML=`<div class="progress"><div class="n" id="pn"></div><div class="lbl">收集進度，完成就點一下蓋章</div><div class="bar"><i id="pb"></i></div></div>`+COLLECT.map(g=>`<div class="grouphead">${g[0]} <small>${g[1].length} 項</small></div>${g[1].map(i=>getCard(i[0],i)).join("")}`).join("");prog()}
-function prog(){$("#pn").innerHTML=`${count()}<span> / ${all.length}</span>`;$("#pb").style.width=Math.round(count()/all.length*100)+"%"}
-function renderInfo(){$("#view-info").innerHTML=`<div class="grouphead">班機</div>${FL.map(f=>`<div class="pass"><div class="top"><span class="tag2">${f[0]}</span><span class="no">直飛</span></div><div class="route"><div class="ap"><div class="code">${f[2][0]}</div><div class="city">${f[2][1]}</div><div class="hm">${f[2][2]}</div></div><div class="mid">✈</div><div class="ap r"><div class="code">${f[3][0]}</div><div class="city">${f[3][1]}</div><div class="hm">${f[3][2]}</div></div></div><div class="strip"><div>日期<b>${f[1]}</b></div><div>艙等<b>經濟艙</b></div></div></div>`).join("")}<p class="hint">時間都是當地時間，日本比台灣快 1 小時。</p><div class="grouphead">住宿</div>${HT.map(h=>`<div class="hotel"><h4>${esc(h[0])}${mapA(h[1],h[0])}</h4><div class="zh">${esc(h[1])}</div><div class="nights">${h[2]}</div><dl class="kv">${h[3].map(k=>`<dt>${k[0]}</dt><dd>${esc(k[1])}</dd>`).join("")}</dl></div>`).join("")}<div class="grouphead">櫻花預測</div><div class="note"><p><b>大阪</b>　3/24 開花，3/31 滿開<br><b>京都</b>　3/24 開花，4/1 滿開</p></div><p class="hint" style="margin-top:0">日本氣象公司 2026/12/17 第一回預測，實際花況以出發前為準。</p><div class="grouphead">寶可夢蓋章規則</div><div class="note"><h4><i>中</i>寶可夢中心</h4><p>用 Pokémon GO 轉店裡的補給站。<b>蓋滿 3 間</b>就能找店員換認定證，每人一張，送完為止，活動到 2027/8/31。</p></div><div class="note"><h4><i>蓋</i>寶可夢人孔蓋</h4><p>轉人孔蓋旁有橘色印章圖示的補給站。<b>同一府縣蓋 2 個</b>，就會遇到有當地背景的皮卡丘。每個只能蓋一次，按住的時間會影響深淺。</p></div><div class="grouphead">出發前必辦 <small>${TODO.length} 項</small></div>${TODO.map(t=>getCard("t-"+t[0],t)).join("")}<p class="hint">蓋章紀錄只存在這台裝置的瀏覽器。</p>`}
+function renderCollect(){$("#view-collect").innerHTML=`<div class="seg" id="colseg"><button data-col="list" aria-selected="true">旅行收集</button><button data-col="book" aria-selected="false">寶可夢集章</button></div><div id="col-list"><div class="progress"><div class="n" id="pn"></div><div class="lbl">收集進度，完成就點一下蓋章</div><div class="bar"><i id="pb"></i></div></div>`+COLLECT.map(g=>`<div class="grouphead">${g[0]} <small>${g[1].length} 項</small></div>${g[1].map(i=>getCard(i[0],i)).join("")}`).join("")+`</div><div id="col-book" hidden>`+STAMPS.map((g,k)=>`<section class="book"><h3>${g[0]}<span id="sc${k}"></span></h3><p>${g[1]}</p><div class="stamps">${g[2].map(x=>`<div class="slot"><button type="button" class="ink" data-get="${x[0]}" aria-pressed="${on(x[0])}" aria-label="${esc(g[0]+" "+x[1])} 蓋章"><span><small>${x[2]}</small><b>${esc(x[1])}</b><small>${x[3]}</small></span></button><div>${esc(x[4])}</div>${mapA(x[5],x[1])}</div>`).join("")}</div></section>`).join("")+`<div class="note"><h4><i>規</i>怎麼蓋</h4><p>打開 Pokémon GO，轉有<b>橘色印章圖示</b>的補給站就會蓋章。每個只能蓋一次，按住的時間會影響深淺。</p></div><div class="note"><h4><i>換</i>認定證</h4><p>在寶可夢中心出示蓋章畫面，每人一張，<b>送完為止</b>，活動到 2027/8/31。4/4 在京都就能換。</p></div><p class="hint">在遊戲裡蓋到之後，回來點一下圓框，這本也會蓋上章。</p></div>`;
+$("#colseg").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(!b)return;document.querySelectorAll("#colseg button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("#col-list").hidden=b.dataset.col!=="list";$("#col-book").hidden=b.dataset.col!=="book";scrollTo(0,0)});prog()}
+function prog(){$("#pn").innerHTML=`${count()}<span> / ${all.length}</span>`;$("#pb").style.width=Math.round(count()/all.length*100)+"%";STAMPS.forEach((g,k)=>{$("#sc"+k).textContent=g[2].filter(x=>on(x[0])).length+" / "+g[2].length})}
+function renderInfo(){$("#view-info").innerHTML=`<div class="grouphead">班機</div>${FL.map(f=>`<div class="pass"><div class="top"><span class="tag2">${f[0]}</span><span class="no">直飛</span></div><div class="route"><div class="ap"><div class="code">${f[2][0]}</div><div class="city">${f[2][1]}</div><div class="hm">${f[2][2]}</div></div><div class="mid">✈</div><div class="ap r"><div class="code">${f[3][0]}</div><div class="city">${f[3][1]}</div><div class="hm">${f[3][2]}</div></div></div><div class="strip"><div>日期<b>${f[1]}</b></div><div>艙等<b>經濟艙</b></div></div></div>`).join("")}<p class="hint">時間都是當地時間，日本比台灣快 1 小時。</p><div class="grouphead">住宿</div>${HT.map(h=>`<div class="hotel"><h4>${esc(h[0])}${mapA(h[1],h[0])}</h4><div class="zh">${esc(h[1])}</div><div class="nights">${h[2]}</div><dl class="kv">${h[3].map(k=>`<dt>${k[0]}</dt><dd>${esc(k[1])}</dd>`).join("")}</dl></div>`).join("")}<div class="grouphead">櫻花預測</div><div class="note"><p><b>大阪</b>　3/24 開花，3/31 滿開<br><b>京都</b>　3/24 開花，4/1 滿開</p></div><p class="hint" style="margin-top:0">日本氣象公司 2026/12/17 第一回預測，實際花況以出發前為準。</p><div class="grouphead">出發前必辦 <small>${TODO.length} 項</small></div>${TODO.map(t=>getCard("t-"+t[0],t)).join("")}<p class="hint">蓋章紀錄只存在這台裝置的瀏覽器。</p>`}
 function renderNow(){const ti=todayIndex(),t=new Date();let x;if(ti<0){const n=Math.round((new Date(2027,3,1)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);x=n>0?`出發倒數 <b>${n}</b> 天`:"旅程已結束，辛苦了"}else{const d=DAYS[ti],h=pad(t.getHours())+":"+pad(t.getMinutes()),nx=d.items.find(i=>i.t>h);x=nx?`Day ${d.n} · 下一站 <b>${esc(nx.a)}</b> ${nx.t}`:`Day ${d.n} · 今天的行程都跑完了`}$("#nowline").innerHTML=x}
 let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1400)}
 /* 切換時直接跳到內容開頭，不做捲動動畫 */
